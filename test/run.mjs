@@ -305,11 +305,11 @@ await test('_headers: strict CSP (script-src self, connect-src none, form-action
   assert.doesNotMatch(csp, /unsafe-|https?:|\*/); assert.match(h, /X-Content-Type-Options: nosniff/); assert.match(h, /Referrer-Policy: no-referrer/); assert.match(h, /no-transform/);
   assert.match(h, /Permissions-Policy: .*camera=\(\)/);
 });
-await test('index.html: no inline script, no inline style or style attribute, no inline event handlers, no external URLs except the two footer links', () => {
+await test('index.html: no inline script, no inline style or style attribute, no inline event handlers, no external URLs except the footer, canonical and Sport Builds links', () => {
   const html = read(join(root, 'index.html'));
-  assert.doesNotMatch(html, /<script(?![^>]*\bsrc=)[^>]*>/i, 'inline script'); assert.doesNotMatch(html, /<style/i); assert.doesNotMatch(html, /\sstyle\s*=/i); assert.doesNotMatch(html, /\son[a-z]+\s*=/i);
+  assert.doesNotMatch(html, /<script(?![^>]*\bsrc=)(?![^>]*\btype="application\/ld\+json")[^>]*>/i, 'inline script (JSON-LD data blocks excepted)'); assert.doesNotMatch(html, /<style/i); assert.doesNotMatch(html, /\sstyle\s*=/i); assert.doesNotMatch(html, /\son[a-z]+\s*=/i);
   const urls = [...html.matchAll(/(?:href|src|action)="(https?:[^"]+)"/g)].map((m) => m[1]).sort();
-  assert.deepEqual(urls, ['https://github.com/norris1976/court-night', 'https://nozza.co/']);
+  assert.deepEqual(urls, ['https://court.sportbuilds.co/', 'https://github.com/norris1976/court-night', 'https://nozza.co/', 'https://sportbuilds.co/', 'https://sportbuilds.co/', 'https://sportbuilds.co/#subscribe']);
   assert.match(html, /<a href="https:\/\/nozza\.co\/" target="_blank" rel="noopener">Nozza\.co<\/a>/); assert.match(html, /Built by Tim @ /);
   assert.match(html, /<a href="https:\/\/github\.com\/norris1976\/court-night"[^>]*rel="noopener"[^>]*>source on GitHub<\/a>/);
   assert.doesNotMatch(html, /<form[^>]*\saction=/i);
